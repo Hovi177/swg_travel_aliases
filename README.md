@@ -8,6 +8,8 @@ City names can not have spaces, replace with _
 
 Generate /purchaseticket aliases for Star Wars Galaxies travel.
 
+The following is from the CLAUDE.MD
+
 Output format (one alias per line):
     <planet_code>_<port_code>2<planet_code>_<port_code> /purchaseticket <src_planet> <src_point> <dst_planet> <dst_point> single
 
