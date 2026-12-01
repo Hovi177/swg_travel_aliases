@@ -1,5 +1,5 @@
 This is a python script to generate travel aliases for Star Wars Galaxies.
-You need the planet_manager.lua from the server and planets.iff saved as a csv.
+You need the planet_manager.lua from the server and travel.iff saved as a csv.
 You also need a cities.txt for adding player cities, this is needed even if it is null.
 
 To add to cities.txt
