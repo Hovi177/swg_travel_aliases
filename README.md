@@ -1,81 +1,70 @@
-This is a python script to generate travel aliases for Star Wars Galaxies.
-You need the planet_manager.lua from the server and travel.iff saved as a csv.
-You also need a cities.txt for adding player cities, this is needed even if it is null.
+# SWG Travel Alias Generator
 
-To add to cities.txt
-    planetname cityname
-City names can not have spaces, replace with _
+A Python script that generates `/purchaseticket` aliases for Star Wars Galaxies travel.
 
-Generate /purchaseticket aliases for Star Wars Galaxies travel.
+## Requirements
 
-The following is from the CLAUDE.MD
+| File | Required | Description |
+|------|----------|-------------|
+| `planet_manager.lua` | Yes | Taken from the server |
+| `planets.csv` | Yes | `travel.iff` exported as CSV |
+| `cities.txt` | Yes | Player cities. Must exist, but can be empty |
 
-Output format (one alias per line):
-    <planet_code>_<port_code>2<planet_code>_<port_code> /purchaseticket <src_planet> <src_point> <dst_planet> <dst_point> single
+### cities.txt format
 
-Planet code  = first + last letter of the Lua planet variable name.
-Port code    = first 3 letters of the travel point's identifying word (see Abbreviation rules).
+One city per line:
 
-Examples:
-    de_agr2de_min /purchaseticket dantooine Dantooine_Agro_Outpost dantooine Dantooine_Mining_Outpost single
-    ca_cor2no_kaa /purchaseticket corellia Coronet_Starport naboo Kaadara_Starport single
-    te_eis2ca_cor /purchaseticket tatooine Mos_Eisley_Starport corellia Coronet_Starport single
+```
+<planet> <city_name>
+```
 
-Planet codes
-------------
-    corellia->ca   dantooine->de  dathomir->dr   endor->er
-    lok->lk        naboo->no      rori->ri        talus->ts
-    tatooine->te   yavin4->y4     taanab->tb      kashyyyk->kk
-    nalhutta->na   hoth->hh       mustafar->mr    dagobah->dh
-    moncal->ml     kuat->kt       ordmantell->ol  bespin->bn
-    coruscant->ct  mandalore->me
+City names cannot contain spaces. Use `_` instead (e.g. `naboo Lake_Retreat_Village`).
 
-Data sources
-------------
-planet_manager.lua
-    Authoritative list of travel point names, read from each planet's
-    planetTravelPoints array only. All other arrays are ignored.
-    A point is a valid DEPARTURE if interplanetaryTravelAllowed == 1.
-    A point is a valid ARRIVAL   if interplanetaryTravelAllowed == 1
-                                    AND incomingTravelAllowed == 1.
+## Output Format
 
-planets.csv
-    Planet x planet cost matrix. Cost == 0 means the route is disabled
-    and no alias is generated for it. The cost value itself is not
-    written to the output -- every alias ends with the literal word
-    "single". Non-zero values on the same-planet diagonal mean
-    intra-planet shuttle routes are valid between that planet's points.
+One alias per line:
 
-cities.txt  (optional)
-    One player city per line:  <planet> <City Name>
-    Player city aliases are written at the bottom of the output file
-    and chain previously defined starport aliases rather than issuing
-    raw /purchaseticket commands:
-        no_lak2no_kaa /purchaseticket naboo Lake_Retreat_Village naboo Kaadara_Starport single
-        no_kaa2no_lak /purchaseticket naboo Kaadara_Starport naboo Lake_Retreat_Village single
-        no_lak2ca_cor /no_lak2no_kaa ; /no_kaa2ca_cor
+```
+<planet_code>_<port_code>2<planet_code>_<port_code> /purchaseticket <src_planet> <src_point> <dst_planet> <dst_point> single
+```
 
-Abbreviation rules
-------------------
-1. Strip the planet's own name from the front of the travel point name.
-       "Dantooine Agro Outpost"  ->  "Agro Outpost"
-       "Coronet Starport"        ->  "Coronet Starport"  (no planet prefix to strip)
-2. If two or more points on the same planet share the same leading word
-   after step 1, that word isn't distinctive -- drop it and use the
-   next word instead. Repeat until the collision is resolved.
-       "Mos Eisley" / "Mos Espa" / "Mos Entha"  ->  "Eisley" / "Espa" / "Entha"
-3. Take the first 3 letters of the surviving word, lowercased.
-       "Eisley" -> eis   "Kaadara" -> kaa   "Coronet" -> cor
-   With the planet code prefix, all port codes are globally unique and
-   no special handling is needed for common words like "Imperial".
+**Examples**
 
-Core cities
------------
-Certain planets have a designated hub starport used when routing
-player city connections. Planets not listed fall back to their first
-interplanetary point in Lua file order.
+```
+de_agr2de_min /purchaseticket dantooine Dantooine_Agro_Outpost dantooine Dantooine_Mining_Outpost single
+ca_cor2no_kaa /purchaseticket corellia Coronet_Starport naboo Kaadara_Starport single
+te_eis2ca_cor /purchaseticket tatooine Mos_Eisley_Starport corellia Coronet_Starport single
+```
 
-    corellia  ->  Coronet Starport
-    naboo     ->  Kaadara Starport   (Theed is never used as a waypoint)
-    tatooine  ->  Mos Eisley Starport
-"""
+- **Planet code:** first + last letter of the Lua planet variable name.
+- **Port code:** first 3 letters of the travel point's identifying word (see [Abbreviation Rules](#abbreviation-rules)).
+
+## Planet Codes
+
+| Planet | Code | Planet | Code | Planet | Code |
+|--------|------|--------|------|--------|------|
+| corellia | `ca` | dantooine | `de` | dathomir | `dr` |
+| endor | `er` | lok | `lk` | naboo | `no` |
+| rori | `ri` | talus | `ts` | tatooine | `te` |
+| yavin4 | `y4` | taanab | `tb` | kashyyyk | `kk` |
+| nalhutta | `na` | hoth | `hh` | mustafar | `mr` |
+| dagobah | `dh` | moncal | `ml` | kuat | `kt` |
+| ordmantell | `ol` | bespin | `bn` | coruscant | `ct` |
+| mandalore | `me` | | | | |
+
+## Data Sources
+
+### planet_manager.lua
+
+The authoritative list of travel point names. Only each planet's `planetTravelPoints` array is read; all other arrays are ignored.
+
+- **Valid departure:** `interplanetaryTravelAllowed == 1`
+- **Valid arrival:** `interplanetaryTravelAllowed == 1` **and** `incomingTravelAllowed == 1`
+
+### planets.csv
+
+A planet-by-planet cost matrix.
+
+- A cost of `0` means the route is disabled and no alias is generated.
+- The cost value is never written to the output. Every alias ends with the literal word `single`.
+- Non-zero values on the same-planet diagonal mean intra-planet
